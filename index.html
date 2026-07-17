@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wander Well — Travel Itinerary Planner</title>
+  <script>
+    // Applied before first paint to avoid a flash of the wrong theme.
+    (function () {
+      try {
+        var saved = localStorage.getItem('wanderwell-theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        Wander Well
+      </div>
+      <div class="nav-right">
+        <span class="nav-tag">Plans built around your budget</span>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-content">
+      <h1>Every trip starts<br><span>with a number you trust.</span></h1>
+      <p>Tell us where you're going and what you have to spend — we'll lay out the days, the way there, and the places worth your time.</p>
+    </div>
+
+    <form id="trip-form" class="search-pill" novalidate>
+      <div class="search-field">
+        <label for="destination">Destination</label>
+        <input type="text" id="destination" name="destination" placeholder="Goa, Jaipur, Bali…" autocomplete="off">
+      </div>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="search-field">
+        <label for="budget">Budget <span>(INR)</span></label>
+        <input type="number" id="budget" name="budget" placeholder="15,000" min="0">
+      </div>
+      <button type="submit" class="search-btn" aria-label="Plan my trip">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <p class="form-note" id="form-error" role="alert"></p>
+  </section>
+
+  <main class="content">
+
+    <section class="empty-state" id="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="56" height="56"><circle cx="50" cy="38" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M50 52 C50 76 30 84 30 84 M50 52 C50 76 70 84 70 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <p>Search a destination above and your itinerary will take shape here.</p>
+    </section>
+
+    <section class="results hidden" id="results">
+
+      <div class="summary-card">
+        <div class="summary-head">
+          <span class="eyebrow">Your trip</span>
+          <h2 id="dest-out">—</h2>
+        </div>
+        <div class="stat-row">
+          <div class="stat-chip">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <div><span class="chip-label">Duration</span><span class="chip-value"><span id="days-out">0</span> days</span></div>
+          </div>
+          <div class="stat-chip">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/></svg>
+            <div><span class="chip-label">Per day</span><span class="chip-value">₹<span id="cost-per-day">0</span></span></div>
+          </div>
+          <div class="stat-chip">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 17h14M6 17V9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="17" r="1.6" fill="currentColor"/><circle cx="16" cy="17" r="1.6" fill="currentColor"/></svg>
+            <div><span class="chip-label">Getting around</span><span class="chip-value" id="transport">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Top things to do</h3>
+      <div class="attractions-grid" id="attractions"></div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Built for wanderers on a budget · Wander Well</p>
+  </footer>
+
+  <!-- Attraction detail modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="modal-gallery" id="modal-gallery"></div>
+
+      <div class="modal-body">
+        <div class="modal-heading">
+          <span class="eyebrow" id="modal-eyebrow">Attraction</span>
+          <h2 id="modal-title">—</h2>
+          <div class="modal-rating" id="modal-rating"></div>
+        </div>
+
+        <p class="modal-desc" id="modal-desc"></p>
+
+        <div class="modal-stats">
+          <div class="modal-stat">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <div><span class="chip-label">Time to spend</span><span class="chip-value" id="modal-duration">—</span></div>
+          </div>
+          <div class="modal-stat">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v2M12 19v2M4 12H2M22 12h-2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <div><span class="chip-label">Best time</span><span class="chip-value" id="modal-besttime">—</span></div>
+          </div>
+          <div class="modal-stat">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/></svg>
+            <div><span class="chip-label">Entry fee</span><span class="chip-value" id="modal-fee">—</span></div>
+          </div>
+          <div class="modal-stat">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <div><span class="chip-label">From city center</span><span class="chip-value" id="modal-distance">—</span></div>
+          </div>
+        </div>
+
+        <div class="modal-tip" id="modal-tip"></div>
+
+        <div class="modal-actions">
+          <a class="modal-btn modal-btn--ghost" id="modal-maps" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            Open in Google Maps
+          </a>
+          <button class="modal-btn modal-btn--primary" id="modal-add">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.5C.4 7.7 2.3 4 6 4c2.1 0 3.6 1.1 4.8 2.7C12 5.1 13.5 4 15.6 4 19.3 4 21.2 7.7 20.6 11.5 18.5 16.1 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span id="modal-add-label">Add to My Itinerary</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
